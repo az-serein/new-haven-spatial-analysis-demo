@@ -1,0 +1,12 @@
+.DS_Store
+.ai-control/
+.env
+.env.*
+*.gpkg
+*.geojson
+*.csv
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+data/
+dist/

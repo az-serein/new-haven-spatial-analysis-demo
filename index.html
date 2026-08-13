@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A public case study of parallel HPC processing for UT-GLOBUS building data, with New Haven interactive mapping and spatial analysis.">
+  <title>UT-GLOBUS HPC Processing · Xingye Zhang</title>
+  <style>
+    :root { color-scheme:dark; --ink:#eaf2ef; --muted:#a9bbb6; --line:#28423d; --mint:#78e0c2; --night:#071310; --panel:#0d201b; --gold:#efbf63; }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { margin:0; overflow-x:hidden; background:radial-gradient(circle at 78% 4%,#14392f 0,transparent 34rem),var(--night); color:var(--ink); font:16px/1.65 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    a { color:inherit; }
+    .shell { width:min(1180px,calc(100% - 40px)); margin:auto; }
+    nav { display:flex; align-items:center; justify-content:space-between; padding:28px 0; border-bottom:1px solid var(--line); }
+    .mark { font-weight:800; letter-spacing:.02em; text-decoration:none; }
+    .mark span,.eyebrow { color:var(--mint); }
+    nav .links { display:flex; gap:24px; }
+    nav .links a { color:var(--muted); text-decoration:none; font-size:.9rem; }
+    header { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(260px,.75fr); gap:64px; align-items:end; padding:96px 0 68px; }
+    .eyebrow { margin:0 0 18px; font:700 .78rem/1 ui-monospace,SFMono-Regular,Menlo,monospace; letter-spacing:.16em; text-transform:uppercase; }
+    h1 { max-width:850px; margin:0; overflow-wrap:anywhere; font:700 clamp(3rem,6.5vw,6.35rem)/.94 Georgia,serif; letter-spacing:-.052em; }
+    .intro { margin:0; color:var(--muted); font-size:clamp(1rem,1.5vw,1.2rem); }
+    .cta-row { display:flex; flex-wrap:wrap; gap:10px; margin-top:28px; }
+    .cta { display:inline-flex; padding:13px 18px; border:1px solid var(--line); border-radius:999px; text-decoration:none; font-weight:800; }
+    .cta.primary { background:var(--mint); border-color:var(--mint); color:#062019; }
+    .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:1px; margin-bottom:82px; border:1px solid var(--line); background:var(--line); }
+    .stat { min-width:0; padding:24px; background:var(--panel); }
+    .stat strong { display:block; font:700 2rem/1 Georgia,serif; color:var(--mint); }
+    .stat span { display:block; margin-top:8px; color:var(--muted); font-size:.86rem; }
+    section { scroll-margin-top:24px; }
+    .story { display:grid; grid-template-columns:.76fr 1.24fr; gap:68px; padding:0 0 100px; border-bottom:1px solid var(--line); }
+    h2 { margin:0; font:700 clamp(2.2rem,4vw,3.8rem)/1 Georgia,serif; letter-spacing:-.035em; }
+    .story-copy>p,.case-head p { margin:0 0 22px; color:var(--muted); font-size:1.04rem; }
+    .pipeline { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin-top:30px; }
+    .pipeline article { padding:22px; border:1px solid var(--line); border-radius:14px; background:var(--panel); }
+    .pipeline b { display:block; margin-bottom:6px; color:var(--ink); }
+    .pipeline span { color:var(--muted); }
+    .boundary { margin-top:22px; padding:16px 18px; border-left:3px solid var(--gold); background:#181d18; color:#c8d3cf; font-size:.9rem; }
+    .case { padding:100px 0 0; }
+    .case-head { display:grid; grid-template-columns:.76fr 1.24fr; gap:68px; align-items:end; margin-bottom:34px; }
+    .case-label { display:block; margin-bottom:10px; color:var(--mint); font:700 .75rem/1 ui-monospace,SFMono-Regular,Menlo,monospace; letter-spacing:.14em; text-transform:uppercase; }
+    .artifact-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; margin-bottom:32px; }
+    .artifact { display:flex; flex-direction:column; min-height:240px; padding:28px; border:1px solid var(--line); border-radius:18px; background:linear-gradient(145deg,#10261f,var(--panel)); text-decoration:none; }
+    .artifact small { color:var(--mint); text-transform:uppercase; letter-spacing:.12em; }
+    .artifact h3 { margin:14px 0 12px; font:700 1.8rem/1.08 Georgia,serif; }
+    .artifact p { margin:0 0 24px; color:var(--muted); }
+    .artifact .open { margin-top:auto; font-weight:800; }
+    .map-wrap { overflow:hidden; border:1px solid var(--line); border-radius:20px; background:#fff; box-shadow:0 35px 90px rgba(0,0,0,.35); }
+    iframe { display:block; width:100%; height:min(780px,75vh); min-height:560px; border:0; }
+    .caption { display:flex; justify-content:space-between; gap:30px; padding:18px 22px; background:var(--panel); color:var(--muted); font-size:.86rem; }
+    .caption a,footer a { color:var(--mint); }
+    footer { display:flex; justify-content:space-between; gap:24px; padding:34px 0 54px; color:var(--muted); font-size:.84rem; }
+    @media (max-width:760px) { .shell{width:min(100% - 24px,1180px)} nav .links a:first-child{display:none} header,.story,.case-head{grid-template-columns:1fr;gap:34px} header{padding:70px 0 48px} h1{font-size:clamp(2.8rem,14vw,4.7rem)} .stats,.pipeline,.artifact-grid{grid-template-columns:1fr}.caption,footer{flex-direction:column}iframe{min-height:520px} }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <nav><a class="mark" href="#top"><span>XZ /</span> Geospatial Computing</a><div class="links"><a href="#pipeline">Pipeline</a><a href="#new-haven">New Haven</a><a href="DATA_ATTRIBUTION.md">Data & attribution</a></div></nav>
+    <header id="top">
+      <div><p class="eyebrow">UT-GLOBUS · HPC data processing</p><h1>From national building data to city-scale insight.</h1></div>
+      <div><p class="intro">I processed 413 U.S. city GeoPackages in parallel on HPC, turning a source collection larger than 23 GB into analysis-ready city files. New Haven shows what that pipeline enables.</p><div class="cta-row"><a class="cta primary" href="#new-haven">See the case study ↓</a><a class="cta" href="#pipeline">Read the pipeline</a></div></div>
+    </header>
+    <div class="stats" aria-label="Verified project scale">
+      <div class="stat"><strong>&gt;23 GB</strong><span>U.S. subset documented in the 2024 project paper</span></div>
+      <div class="stat"><strong>413</strong><span>city GeoPackages processed in parallel on HPC</span></div>
+      <div class="stat"><strong>413</strong><span>standardized city CSV outputs</span></div>
+    </div>
+    <main>
+      <section id="pipeline" class="story">
+        <h2>The pipeline is the project.</h2>
+        <div class="story-copy">
+          <p>UT-GLOBUS provides building geometry and urban attributes across many cities. The U.S. subset was difficult to use as one large, heterogeneous collection, so I used HPC to process its 413 city files in parallel.</p>
+          <p>The workflow extracted existing building coordinates, integrated them with building attributes, and converted each city into a standardized CSV for downstream analysis and visualization.</p>
+          <div class="pipeline">
+            <article><b>01 · Ingest</b><span>413 city-level GeoPackages from the U.S. subset.</span></article>
+            <article><b>02 · Parallelize</b><span>Distribute the city files across HPC resources.</span></article>
+            <article><b>03 · Refine</b><span>Extract coordinates and integrate building attributes.</span></article>
+            <article><b>04 · Export</b><span>Produce one analysis-ready CSV per city.</span></article>
+          </div>
+          <div class="boundary"><strong>Evidence boundary:</strong> the 2024 paper documents the scale and parallel HPC run, but the original HPC pipeline source and runtime logs are not in the audited local archive. This showcase therefore documents the method and verified outputs without claiming full pipeline reproducibility or a verified runtime.</div>
+        </div>
+      </section>
+      <section id="new-haven" class="case">
+        <div class="case-head"><div><span class="case-label">New Haven · one city example</span><h2>Two views of the processed building data.</h2></div><p>New Haven is not the whole project. It is a case study built from one processed city output: an interactive building-data explorer and a separate spatial-analysis report.</p></div>
+        <div class="artifact-grid">
+          <a class="artifact" href="#interactive-map"><small>Interactive artifact</small><h3>Building-data explorer</h3><p>Pan, zoom, and inspect building polygons. Height drives the color scale; hover details also expose area, volume, and surface.</p><span class="open">Explore below ↓</span></a>
+          <a class="artifact" href="demo/new-haven-spatial-analysis.html"><small>Analysis artifact</small><h3>Spatial-analysis showcase</h3><p>Descriptive statistics, KNN spatial weights, Global Moran’s I, LISA, spatial-lag modeling, and a 3D-view methodology.</p><span class="open">Open analysis ↗</span></a>
+        </div>
+        <div id="interactive-map" class="map-wrap" aria-label="Interactive New Haven building-data map">
+          <iframe title="Interactive New Haven building-data map" src="demo/new-haven-building-data.html" loading="lazy"></iframe>
+          <div class="caption"><span>16,379 filtered polygons in a central study window. Color represents estimated height; hover for height, area, volume, and surface.</span><span><a href="demo/new-haven-building-data.html">Open full screen ↗</a></span></div>
+        </div>
+      </section>
+    </main>
+    <footer><span>Project and showcase by Xingye Zhang.</span><span>Data: <a href="https://doi.org/10.5281/zenodo.11156602">UT-GLOBUS (CC BY 4.0)</a> · Basemap: <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></span></footer>
+  </div>
+</body>
+</html>
